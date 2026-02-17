@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location Bénin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --v: #008751;
+            --j: #fcd116;
+            --r: #e8112d;
+        }
+        
+        body {
+            background: #f0f2f5;
+        }
+        
+        .sidebar {
+            background: var(--v);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 15px 25px;
+            border-left: 4px solid transparent;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--j);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        
+        .stat-box {
+            padding: 25px;
+        }
+        
+        .icon-circle {
+            width: 55px;
+            height: 55px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+        }
+        
+        .bg-v { background: rgba(0,135,81,0.12); color: var(--v); }
+        .bg-r { background: rgba(232,17,45,0.1); color: var(--r); }
+        .bg-j { background: rgba(252,209,22,0.18); color: #9a7b0a; }
+        
+        .btn-v {
+            background: var(--v);
+            color: white;
+            border-radius: 10px;
+        }
+        
+        .btn-v:hover {
+            background: #006b41;
+            color: white;
+        }
+        
+        .table-wrap {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        
+        .table thead {
+            background: var(--v);
+            color: white;
+        }
+        
+        .badge-v { background: #e6f4ea; color: var(--v); }
+        .badge-r { background: #fce8e8; color: var(--r); }
+        .badge-j { background: #fef3cd; color: #856404; }
+        
+        .article-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid transparent;
+        }
+        
+        .article-card:hover {
+            border-color: var(--v);
+            transform: scale(1.02);
+        }
+        
+        .emoji {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .modal-header {
+            background: var(--v);
+            color: white;
+        }
+        
+        .filter-pill {
+            border-radius: 20px;
+            padding: 8px 20px;
+            border: 1px solid #dee2e6;
+            background: white;
+        }
+        
+        .filter-pill.active {
+            background: var(--v);
+            color: white;
+            border-color: var(--v);
+        }
+        
+        .progress-sm {
+            height: 5px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 sidebar p-0">
+            <div class="p-4">
+                <h4 class="mb-0"><i class="bi bi-shop-window"></i> BéninLoc</h4>
+                <small class="opacity-50">Cotonou</small>
+            </div>
+            <nav class="nav flex-column">
+                <a class="nav-link active" href="#" onclick="switchView('dash', this)">
+                    <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                </a>
+                <a class="nav-link" href="#" onclick="switchView('stock', this)">
+                    <i class="bi bi-box-seam me-2"></i> Stock
+                </a>
+                <a class="nav-link" href="#" onclick="switchView('resa', this)">
+                    <i class="bi bi-calendar-check me-2"></i> Locations
+                </a>
+            </nav>
+        </div>
+        
+        <div class="col-md-10 p-4">
+            <div id="view-dash">
+                <div class="d-flex justify-content-between mb-4">
+                    <h3 class="mb-0">Vue d'ensemble</h3>
+                    <button class="btn btn-v px-4" data-bs-toggle="modal" data-bs-target="#modalAdd">
+                        <i class="bi bi-plus-lg"></i> Louer
+                    </button>
+                </div>
+                
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="card stat-box">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-circle bg-v me-3">
+                                    <i class="bi bi-layers"></i>
+                                </div>
+                                <div>
+                                    <div class="text-muted small">Articles total</div>
+                                    <h3 class="mb-0" id="s-total">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card stat-box">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-circle bg-r me-3">
+                                    <i class="bi bi-cart3"></i>
+                                </div>
+                                <div>
+                                    <div class="text-muted small">En location</div>
+                                    <h3 class="mb-0" id="s-loue">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card stat-box">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-circle bg-j me-3">
+                                    <i class="bi bi-check2-circle"></i>
+                                </div>
+                                <div>
+                                    <div class="text-muted small">Disponible</div>
+                                    <h3 class="mb-0" id="s-dispo">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-3">Stock en temps réel</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Article</th>
+                                        <th>Total</th>
+                                        <th>Libre</th>
+                                        <th>Occupé</th>
+                                        <th>Taux</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tb-stock"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="view-stock" style="display:none">
+                <div class="d-flex justify-content-between mb-4">
+                    <h3 class="mb-0">Matériel</h3>
+                    <div>
+                        <button class="filter-pill active" onclick="filter('all')">Tous</button>
+                        <button class="filter-pill" onclick="filter('vaisselle')">Vaisselle</button>
+                        <button class="filter-pill" onclick="filter('mobilier')">Mobilier</button>
+                        <button class="filter-pill" onclick="filter('deco')">Déco</button>
+                    </div>
+                </div>
+                <div class="row g-4" id="grid-articles"></div>
+            </div>
+            
+            <div id="view-resa" style="display:none">
+                <h3 class="mb-4">Locations en cours</h3>
+                <div class="table-wrap">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Client</th>
+                                    <th>Contact</th>
+                                    <th>Article</th>
+                                    <th>Quantité</th>
+                                    <th>Période</th>
+                                    <th>Statut</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tb-resa"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalAdd" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nouvelle location</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="f-resa">
+                    <div class="mb-3">
+                        <label class="form-label">Nom client</label>
+                        <input type="text" class="form-control" id="f-nom" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Téléphone</label>
+                        <input type="tel" class="form-control" id="f-tel" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Article</label>
+                        <select class="form-select" id="f-art" required></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Quantité</label>
+                        <input type="number" class="form-control" id="f-qte" min="1" value="1" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Du</label>
+                            <input type="date" class="form-control" id="f-debut" required>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Au</label>
+                            <input type="date" class="form-control" id="f-fin" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 px-4 pb-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-v px-4" onclick="save()">Confirmer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let articles = [
+    {id: 1, nom: "Assiettes", cat: "vaisselle", prix: 100, tot: 500, lib: 350, icon: "🍽️"},
+    {id: 2, nom: "Cuillères", cat: "vaisselle", prix: 50, tot: 600, lib: 400, icon: "🥄"},
+    {id: 3, nom: "Fourchettes", cat: "vaisselle", prix: 50, tot: 600, lib: 450, icon: "🍴"},
+    {id: 4, nom: "Verres", cat: "vaisselle", prix: 75, tot: 400, lib: 250, icon: "🥛"},
+    {id: 5, nom: "Chaises", cat: "mobilier", prix: 500, tot: 200, lib: 80, icon: "🪑"},
+    {id: 6, nom: "Tables", cat: "mobilier", prix: 2000, tot: 50, lib: 20, icon: "🪑"},
+    {id: 7, nom: "Nappes", cat: "deco", prix: 300, tot: 100, lib: 60, icon: "🧵"},
+    {id: 8, nom: "Housses chaise", cat: "deco", prix: 200, tot: 200, lib: 120, icon: "🎀"}
+];
+
+let locations = [
+    {id: 1, nom: "Mariage Koffi", tel: "22997123456", art: 1, qte: 100, deb: "2024-03-15", fin: "2024-03-16", stat: "actif"},
+    {id: 2, nom: "Entreprise ABC", tel: "22996789012", art: 5, qte: 50, deb: "2024-03-20", fin: "2024-03-22", stat: "actif"}
+];
+
+function init() {
+    stats();
+    stock();
+    grille('all');
+    resas();
+    options();
+}
+
+function stats() {
+    let t = articles.reduce((a,b) => a + b.tot, 0);
+    let l = articles.reduce((a,b) => a + (b.tot - b.lib), 0);
+    document.getElementById('s-total').textContent = t;
+    document.getElementById('s-loue').textContent = l;
+    document.getElementById('s-dispo').textContent = t - l;
+}
+
+function stock() {
+    let html = '';
+    articles.forEach(a => {
+        let p = (a.lib / a.tot) * 100;
+        html += `<tr>
+            <td><span class="fs-4">${a.icon}</span> ${a.nom}</td>
+            <td>${a.tot}</td>
+            <td class="text-success fw-bold">${a.lib}</td>
+            <td class="text-danger">${a.tot - a.lib}</td>
+            <td>
+                <div class="progress progress-sm">
+                    <div class="progress-bar bg-success" style="width:${p}%"></div>
+                </div>
+                <small class="text-muted">${Math.round(p)}%</small>
+            </td>
+        </tr>`;
+    });
+    document.getElementById('tb-stock').innerHTML = html;
+}
+
+function grille(f) {
+    let html = '';
+    let list = f === 'all' ? articles : articles.filter(a => a.cat === f);
+    list.forEach(a => {
+        let dispo = a.lib > 0;
+        html += `<div class="col-md-3">
+            <div class="article-card" onclick="preselect(${a.id})" data-bs-toggle="modal" data-bs-target="#modalAdd">
+                <div class="emoji">${a.icon}</div>
+                <h5>${a.nom}</h5>
+                <div class="text-muted mb-2">${a.prix} FCFA/j</div>
+                <span class="badge ${dispo ? 'badge-v' : 'badge-r'}">${dispo ? a.lib + ' dispo' : 'Indisponible'}</span>
+            </div>
+        </div>`;
+    });
+    document.getElementById('grid-articles').innerHTML = html;
+}
+
+function resas() {
+    let html = '';
+    locations.forEach(l => {
+        let a = articles.find(x => x.id === l.art);
+        let badge = l.stat === 'actif' ? 'badge-r' : 'badge-v';
+        let txt = l.stat === 'actif' ? 'En cours' : 'Terminé';
+        html += `<tr>
+            <td><strong>${l.nom}</strong></td>
+            <td>${l.tel}</td>
+            <td>${a ? a.nom : '-'}</td>
+            <td>${l.qte}</td>
+            <td>${l.deb} <i class="bi bi-arrow-right"></i> ${l.fin}</td>
+            <td><span class="badge ${badge}">${txt}</span></td>
+            <td>${l.stat === 'actif' ? `<button class="btn btn-sm btn-success" onclick="end(${l.id})">Rendre</button>` : ''}</td>
+        </tr>`;
+    });
+    document.getElementById('tb-resa').innerHTML = html;
+}
+
+function options() {
+    let s = document.getElementById('f-art');
+    s.innerHTML = '<option value="">Choisir article...</option>';
+    articles.filter(a => a.lib > 0).forEach(a => {
+        s.innerHTML += `<option value="${a.id}">${a.nom} - ${a.lib} dispo</option>`;
+    });
+}
+
+function save() {
+    let nom = document.getElementById('f-nom').value;
+    let tel = document.getElementById('f-tel').value;
+    let art = parseInt(document.getElementById('f-art').value);
+    let qte = parseInt(document.getElementById('f-qte').value);
+    let deb = document.getElementById('f-debut').value;
+    let fin = document.getElementById('f-fin').value;
+    
+    if (!nom || !art || !deb || !fin) return alert('Champs requis');
+    
+    let a = articles.find(x => x.id === art);
+    if (qte > a.lib) return alert('Stock insuffisant');
+    
+    locations.push({
+        id: locations.length + 1,
+        nom, tel, art, qte, deb, fin, stat: 'actif'
+    });
+    
+    a.lib -= qte;
+    bootstrap.Modal.getInstance(document.getElementById('modalAdd')).hide();
+    document.getElementById('f-resa').reset();
+    init();
+}
+
+function end(id) {
+    let l = locations.find(x => x.id === id);
+    if (l) {
+        l.stat = 'termine';
+        let a = articles.find(x => x.id === l.art);
+        a.lib += l.qte;
+        init();
+    }
+}
+
+function preselect(id) {
+    document.getElementById('f-art').value = id;
+}
+
+function filter(c) {
+    document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    grille(c);
+}
+
+function switchView(v, el) {
+    document.querySelectorAll('[id^="view-"]').forEach(x => x.style.display = 'none');
+    document.getElementById('view-' + v).style.display = 'block';
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    el.classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
